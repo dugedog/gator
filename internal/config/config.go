@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 )
 
 const configFileName = ".gatorconfig.json"
@@ -22,17 +23,55 @@ func (c Config) SetUser(username string) error {
 	return nil
 }
 
-func write(cfg Config) error {
-
-	data, err := json.Marshal(cfg)
+func Read() (Config, error) {
+	path, err := getConfigFilePath()
 	if err != nil {
-		return err
+		return Config{}, err
 	}
+
+	data, err := os.Open(path)
+	if err != nil {
+		return Config{}, err
+	}
+	defer data.Close()
+
+	decoder := json.NewDecoder(data)
+
+	configuration := Config{}
+
+	err = decoder.Decode(&configuration)
+	if err != nil {
+		return Config{}, err
+	}
+
+	return configuration, nil
+}
+
+func getConfigFilePath() (string, error) {
+	homePath, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	fullPath := filepath.Join(homePath, configFileName)
+	return fullPath, nil
+
+}
+
+func write(cfg Config) error {
 	path, err := getConfigFilePath()
 	if err != nil {
 		return err
 	}
-	err = os.WriteFile(path, data, 0666)
+
+	file, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	err = encoder.Encode(cfg)
+
 	if err != nil {
 		return err
 	}

@@ -1,30 +1,42 @@
 package main
 
 import (
-	"fmt"
-	"log"
-
 	"github.com/dugedog/gator/internal/config"
+	"log"
+	"os"
 )
+
+type state struct {
+	config *config.Config
+}
 
 func main() {
 	cfg, err := config.Read()
 	if err != nil {
-		log.Fatalf("error reading config: %v", err)
+		log.Fatalf("error reading config: %v\n", err)
 	}
-	fmt.Printf("Read config: %+v\n", cfg)
 
-	err = cfg.SetUser("drexes")
+	var programState state
+	programState.config = &cfg
+
+	programCommands := commands{
+		list: make(map[string]func(*state, command) error),
+	}
+
+	programCommands.register("login", handlerLogin)
+
+	if len(os.Args) < 2 {
+		log.Fatalln("Error: At least one argument required")
+	}
+	userCommand := command{
+		Name:      os.Args[1],
+		Arguments: os.Args[2:],
+	}
+
+	err = programCommands.run(&programState, userCommand)
+
 	if err != nil {
-		log.Fatalf("couldnt set current user: %v", err)
+		log.Fatalf("Error: %v", err)
 	}
-
-	cfg, err = config.Read()
-	if err != nil {
-		log.Fatalf("error reading config: %v", err)
-		return
-	}
-
-	fmt.Printf("Read config again: %+v\n", cfg)
 
 }
