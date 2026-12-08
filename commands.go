@@ -11,6 +11,10 @@ type commands struct {
 	list map[string]func(*state, command) error
 }
 
+func (c *commands) register(name string, f func(*state, command) error) {
+	c.list[name] = f
+}
+
 func (c *commands) run(s *state, cmd command) error {
 
 	commandToExecute, OK := c.list[cmd.Name]
@@ -18,13 +22,5 @@ func (c *commands) run(s *state, cmd command) error {
 		return errors.New("Error: No such command")
 	}
 
-	if err := commandToExecute(s, cmd); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (c *commands) register(name string, f func(*state, command) error) {
-	c.list[name] = f
+	return commandToExecute(s, cmd)
 }

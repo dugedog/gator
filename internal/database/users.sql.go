@@ -43,7 +43,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
-const getUser = `-- name: GetUser :one
+const GetUser = `-- name: GetUser :one
 SELECT 
 	id
 FROM
@@ -53,7 +53,7 @@ WHERE
 `
 
 func (q *Queries) GetUser(ctx context.Context, name sql.NullString) (uuid.UUID, error) {
-	row := q.db.QueryRowContext(ctx, getUser, name)
+	row := q.db.QueryRowContext(ctx, GetUser, name)
 	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err

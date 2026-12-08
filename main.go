@@ -1,29 +1,39 @@
 package main
 
 import (
+	"database/sql"
 	"github.com/dugedog/gator/internal/config"
+	"github.com/dugedog/gator/internal/database"
+	_ "github.com/lib/pq"
 	"log"
 	"os"
 )
 
 type state struct {
 	config *config.Config
+	db     *database.Queries
 }
 
 func main() {
 	cfg, err := config.Read()
 	if err != nil {
-		log.Fatalf("error reading config: %v\n", err)
+	}
+	db, err := sql.Open("postgres", cfg.DB_URL)
+	if err != nil {
+		log.Fatalf("error loading databse: %v\n", err)
 	}
 
-	var programState state
-	programState.config = &cfg
+	programState := &state{
+		config: &cfg,
+		db:     database.New(db),
+	}
 
 	programCommands := commands{
 		list: make(map[string]func(*state, command) error),
 	}
 
 	programCommands.register("login", handlerLogin)
+	programCommands.register("register", hanlderRegister)
 
 	if len(os.Args) < 2 {
 		log.Fatalln("Error: At least one argument required")
@@ -33,7 +43,7 @@ func main() {
 		Arguments: os.Args[2:],
 	}
 
-	err = programCommands.run(&programState, userCommand)
+	err = programCommands.run(programState, userCommand)
 
 	if err != nil {
 		log.Fatalf("Error: %v", err)
