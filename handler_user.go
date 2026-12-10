@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -17,9 +16,7 @@ func handlerLogin(s *state, cmd command) error {
 	}
 	name := cmd.Arguments[0]
 
-	_, err := s.db.GetUser(context.Background(), sql.NullString{
-		String: name,
-		Valid:  true})
+	_, err := s.db.GetUser(context.Background(), name)
 	if err != nil {
 		return fmt.Errorf("error finding user: %v. %v", name, err)
 	}
@@ -45,10 +42,7 @@ func hanlderRegister(s *state, cmd command) error {
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
-		Name: sql.NullString{
-			String: name,
-			Valid:  true,
-		},
+		Name:      name,
 	}
 
 	databaseUser, err := s.db.CreateUser(context.Background(), userParams)

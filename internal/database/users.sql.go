@@ -7,7 +7,6 @@ package database
 
 import (
 	"context"
-	"database/sql"
 	"time"
 
 	"github.com/google/uuid"
@@ -23,7 +22,7 @@ type CreateUserParams struct {
 	ID        uuid.UUID
 	CreatedAt time.Time
 	UpdatedAt time.Time
-	Name      sql.NullString
+	Name      string
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
@@ -43,7 +42,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
-const GetUser = `-- name: GetUser :one
+const getUser = `-- name: GetUser :one
 SELECT 
 	id
 FROM
@@ -52,9 +51,18 @@ WHERE
 	name = $1
 `
 
-func (q *Queries) GetUser(ctx context.Context, name sql.NullString) (uuid.UUID, error) {
-	row := q.db.QueryRowContext(ctx, GetUser, name)
+func (q *Queries) GetUser(ctx context.Context, name string) (uuid.UUID, error) {
+	row := q.db.QueryRowContext(ctx, getUser, name)
 	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
+}
+
+const purgeUsers = `-- name: PurgeUsers :exec
+DELETE FROM users
+`
+
+func (q *Queries) PurgeUsers(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, purgeUsers)
+	return err
 }
