@@ -35,6 +35,8 @@ func main() {
 	programCommands.register("login", handlerLogin)
 	programCommands.register("register", hanlderRegister)
 	programCommands.register("reset", handlerReset)
+	programCommands.register("users", handlerGetUsers)
+	programCommands.register("agg", handlerAgg)
 
 	if len(os.Args) < 2 {
 		log.Fatalln("Error: At least one argument required")
