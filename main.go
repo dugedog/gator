@@ -37,6 +37,10 @@ func main() {
 	programCommands.register("reset", handlerReset)
 	programCommands.register("users", handlerGetUsers)
 	programCommands.register("agg", handlerAgg)
+	programCommands.register("addfeed", addfeed)
+	programCommands.register("feeds", feeds)
+	programCommands.register("follow", handlerFollow)
+	programCommands.register("following", handlerFollowing)
 
 	if len(os.Args) < 2 {
 		log.Fatalln("Error: At least one argument required")
